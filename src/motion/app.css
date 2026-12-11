@@ -1585,6 +1585,21 @@ s {
 .mjhand .mj.sel {
   transform: translateY(-10px);
 }
+.tingp.need {
+  background: rgba(0, 0, 0, 0.6);
+  border: 1px solid #ffd25e;
+  color: #fff;
+  font-size: 13px;
+  animation: needp 1.2s ease-in-out infinite;
+}
+@keyframes needp {
+  50% {
+    box-shadow: 0 0 0 6px rgba(255, 210, 94, 0.28);
+  }
+}
+.mjhand.need .mj[data-a="mjSel"] {
+  filter: drop-shadow(0 0 3px rgba(255, 210, 94, 0.95));
+}
 .mj.dim {
   opacity: 0.45;
 }
@@ -3757,6 +3772,34 @@ s {
   background: #fff2e7;
   color: #ff7a1a;
 }
+.rinfo .tg {
+  right: 16px;
+}
+.rinfo .tg span {
+  flex: none;
+  white-space: nowrap;
+}
+.rinfo .tg span.o {
+  flex: 0 1 auto;
+  min-width: 0;
+  display: flex;
+  gap: 4px;
+}
+.rinfo .tg span.o i {
+  font-style: normal;
+  flex: none;
+}
+.rinfo .tg span.o s {
+  text-decoration: none;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rinfo .tg span.o u {
+  text-decoration: none;
+  flex: none;
+  margin-left: -4px;
+}
 .rinfo em {
   right: 16px;
   top: 19px;
@@ -3831,6 +3874,73 @@ s {
   right: 16px;
   top: 14px;
   font: 700 32px/40px Inter;
+}
+.mysc {
+  height: auto;
+  min-height: 68px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "s b" "p b";
+  align-content: center;
+  column-gap: 12px;
+  row-gap: 6px;
+  padding: 11px 16px;
+}
+.mysc > * {
+  position: static;
+}
+.mysc span {
+  grid-area: s;
+}
+.mysc p {
+  grid-area: p;
+  margin: 0;
+  white-space: normal;
+}
+.mysc b {
+  grid-area: b;
+  align-self: center;
+  white-space: nowrap;
+}
+.mysc b.lg {
+  font-size: 25px;
+}
+.ptab .tr b {
+  min-width: 0;
+}
+.ptab .tr b s {
+  text-decoration: none;
+  min-width: 0;
+  line-height: 18px;
+  max-height: 36px;
+  overflow: hidden;
+  word-break: break-all;
+}
+.ptab .tr u {
+  flex: none;
+  white-space: nowrap;
+}
+.ptab .tr span {
+  flex: none;
+}
+.ptab .tr em {
+  flex: none;
+  width: auto;
+  min-width: 70px;
+  white-space: nowrap;
+}
+.ht tr.sum td {
+  white-space: nowrap;
+}
+.ht tr.sum td.lg {
+  font-size: 12px;
+  letter-spacing: -0.3px;
+}
+.sum.s1 h1.lg {
+  font-size: 24px;
+}
+.rec .d.lg {
+  font-size: 18px;
 }
 .sect2 {
   display: flex;
