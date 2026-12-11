@@ -232,6 +232,7 @@
       total: s.rules.rounds,
       n: s.rules.players,
       host: 0 === s.host,
+      hn: (s.seats[s.host] || {}).name,
       fee: s.fee,
       reason: t || "",
       seats: e.seats.map(Se),
@@ -264,6 +265,7 @@
             total: t.rules.rounds,
             n: t.rules.players,
             host: s,
+            hn: (t.seats[t.host] || {}).name,
             fee: t.fee,
             refund: !0,
             reason: "首局未完成",
@@ -1106,7 +1108,7 @@
       g = (t, s, e) => {
         const n = [];
         for (const e of b(t)) for (const t of o[e]) n.length < s && n.push(t);
-        for (; n.length < s && e < d; ) n.push(r[e++]);
+        for (; n.length < s && e < d;) n.push(r[e++]);
         return n.length === s ? n : null;
       },
       y = (t, s, e) => {
@@ -1120,7 +1122,7 @@
           if (n.length >= 2 * s || e >= d) break;
           n.push(o[t][0], r[e++]);
         }
-        for (; n.length < 2 * s && e + 1 < d; ) n.push(r[e++], r[e++]);
+        for (; n.length < 2 * s && e + 1 < d;) n.push(r[e++], r[e++]);
         return n.length === 2 * s ? n : null;
       };
     if (s && "bomb" !== s.t && "rocket" !== s.t) {
@@ -1232,7 +1234,7 @@
     }
     if (1 === a(o)) {
       let t = o;
-      for (; t + 1 <= 11 && a(t + 1) >= 1 && !l(t + 1); ) t++;
+      for (; t + 1 <= 11 && a(t + 1) >= 1 && !l(t + 1);) t++;
       if (t - o + 1 >= 5) {
         const s = [];
         for (let n = o; n <= t; n++) s.push(e[n][0]);
@@ -1242,7 +1244,7 @@
     }
     if (2 === a(o)) {
       let t = o;
-      for (; t + 1 <= 11 && 2 === a(t + 1); ) t++;
+      for (; t + 1 <= 11 && 2 === a(t + 1);) t++;
       if (t - o + 1 >= 3) {
         const s = [];
         for (let n = o; n <= t; n++) s.push(...e[n]);
@@ -1685,7 +1687,7 @@
           const e = 4 - s;
           let n = 9;
           const a = (s, l, o, r) => {
-            for (; s < 34 && 0 === t[s]; ) s++;
+            for (; s < 34 && 0 === t[s];) s++;
             if (s >= 34) {
               const t = 2 * (e - l) - Math.min(o, e - l) - (r ? 1 : 0);
               return void (t < n && (n = t));
@@ -3221,6 +3223,7 @@
             ? []
             : u.recs.filter(
                 (s) =>
+                  !s.pend &&
                   ("all" === t || s.game === t) &&
                   ((t) => {
                     const s = Ft[__ri()][0],
@@ -3233,7 +3236,7 @@
                     );
                   })(s),
               ),
-          n = e.filter((t) => t.done > 0),
+          n = e.filter((t) => t.done > 0 && 0 !== t.mineN),
           a = (t) => t.seats.find((t) => t.me),
           r = n.reduce((t, s) => t + a(s).score, 0),
           i = n.filter((t) => 1 === a(t).rank && !t.pend).length,
@@ -3266,9 +3269,9 @@
           let b = "";
           f =
             ("host" === h.role
-              ? `<div class="card sum s1"><span>我开的房</span>${__rb(Pt("arrow", 12))}<h1>${p.length}<small> 场</small></h1><p>${Lt()} · 已开局的房间</p><div class="kpi"><div><span>总局数</span><b>${p.reduce((t, s) => t + s.done, 0)}</b></div><div><span>房费支出</span><b>${p.reduce((t, s) => t + s.fee, 0)}</b></div><div><span>已退还</span><b>${p.filter((t) => t.refund).reduce((t, s) => t + s.fee, 0)}</b></div></div></div>`
-              : `<div class="card sum s1"><span>计分牌合计</span>${__rb(Pt("arrow", 12))}<h1 class="${o(r)}">${l(r)}</h1><p>${Lt()} · ${n.length} 场</p>${m}<div class="kpi"><div><span>场次</span><b>${n.length}</b></div><div><span>胜场（胜率）</span><b>${i}${n.length ? `（${Math.round((i / n.length) * 100)}%）` : ""}</b></div><div><span>最佳单场</span><b class="${o(d)}">${l(d)}</b></div></div></div>`) +
-            `<div class="sect"><h2>牌局记录</h2><div class="seg"><button class="${"host" !== h.role ? "on" : ""}" data-a="role" data-v="played">我参与的</button><button class="${"host" === h.role ? "on" : ""}" data-a="role" data-v="host">我开的房</button></div></div>\n      ${
+              ? `<div class="card sum s1"><span>我创建的</span>${__rb(Pt("arrow", 12))}<h1>${p.length}<small> 场</small></h1><p>${Lt()} · 已开局的房间</p><div class="kpi"><div><span>总局数</span><b>${p.reduce((t, s) => t + s.done, 0)}</b></div><div><span>房费支出</span><b>${p.reduce((t, s) => t + s.fee, 0)}</b></div><div><span>已退还</span><b>${p.filter((t) => t.refund).reduce((t, s) => t + s.fee, 0)}</b></div></div></div>`
+              : `<div class="card sum s1"><span>计分牌合计</span>${__rb(Pt("arrow", 12))}<h1 class="${o(r)} ${l(r).length > 8 ? "lg" : ""}">${l(r)}</h1><p>${Lt()} · ${n.length} 场</p>${m}<div class="kpi"><div><span>场次</span><b>${n.length}</b></div><div><span>胜场（胜率）</span><b>${i}${n.length ? `（${Math.round((i / n.length) * 100)}%）` : ""}</b></div><div><span>最佳单场</span><b class="${o(d)}">${l(d)}</b></div></div></div>`) +
+            `<div class="sect"><h2>牌局记录</h2><div class="seg"><button class="${"host" !== h.role ? "on" : ""}" data-a="role" data-v="played">我参与的</button><button class="${"host" === h.role ? "on" : ""}" data-a="role" data-v="host">我创建的</button></div></div>\n      ${
               c.length
                 ? c
                     .map((t) => {
@@ -3279,7 +3282,7 @@
                       return (
                         (b = r),
                         i +
-                          `<button class="card rec" data-a="recDetail" data-i="${n}">${Bt(t.game)}<h4>${t.name}${t.host ? '<span class="tag h">房主</span>' : ""}</h4><p>${t.t.slice(6)} · ${t.mineN ? "参与 " + t.mineN + " 局" : t.done + "/" + t.total + " 局"} · ${t.reason || t.n + " 人"}</p><div class="avs">${t.seats.map((t) => kt(t.ava, 18)).join("")}<span>房号 ${t.code}</span></div>${"host" === h.role ? `<b class="d ${t.refund ? "zero" : ""}" style="${t.refund ? "font-size:16px" : ""}">${t.refund ? "已退还" : "−" + t.fee}</b><span class="rkp">${t.refund ? "首局未完成" : "房费"}</span>` : `<b class="d ${o(s.score)}">${l(s.score)}</b><span class="rkp ${1 !== s.rank || t.pend ? "" : "g"}">${t.pend ? "名次待定" : "第 " + s.rank + " 名"}</span>`}</button>`
+                          `<button class="card rec" data-a="recDetail" data-i="${n}">${Bt(t.game)}<h4>${t.name}</h4><p>${t.t.slice(6)} · ${t.mineN && "host" !== h.role ? "参与 " + t.mineN + " 局" : t.done + "/" + t.total + " 局"} · ${("host" === h.role && !t.refund && "中途退出" !== t.reason && t.reason) || t.n + " 人"}</p><div class="avs">${t.seats.map((t) => kt(t.ava, 18)).join("")}<span>房号 ${t.code}</span></div>${"host" === h.role ? `<b class="d ${t.refund ? "zero" : ""}" style="${t.refund ? "font-size:16px" : ""}">${t.refund ? "已退还" : "−" + t.fee}</b><span class="rkp">${t.refund ? "首局未完成" : "房费"}</span>` : `<b class="d ${o(s.score)} ${l(s.score).length > 8 ? "lg" : ""}">${l(s.score)}</b><span class="rkp ${1 !== s.rank || t.pend ? "" : "g"}">${t.pend ? "名次待定" : "第 " + s.rank + " 名"}</span>`}</button>`
                       );
                     })
                     .join("")
@@ -3444,12 +3447,12 @@
               d ? d.sw.filter((t) => !t[4] && i[t[0]]).map((t) => t[1]) : [],
             )
             .join(" · ");
-        return `<div class="page"><button class="back" data-a="recsBack">${Pt("back", 20)}</button><h1 class="ptitle big">牌局详情</h1>${jt()}<div class="scroll" style="top:96px;bottom:0;padding-bottom:40px">\n    <div class="card rinfo">${Bt(t.game, 52)}<h3>${t.name}</h3><div class="tg"><span>${t.reason || "已结束"}</span>${t.host ? '<span class="o">我是房主</span>' : ""}</div><em>房号 ${t.code}</em><hr><div class="g4"><div><span>开始时间</span><b>${t.t}</b></div><div><span>时长</span><b>${t.dur || 1} 分钟</b></div><div><span>局数</span><b>${t.done}/${t.total} 局</b></div><div><span>人数</span><b>${t.n} 人</b></div></div><p>规则：${c}</p></div>\n    ${
+        return `<div class="page"><button class="back" data-a="recsBack">${Pt("back", 20)}</button><h1 class="ptitle big">牌局详情</h1>${jt()}<div class="scroll" style="top:96px;bottom:0;padding-bottom:40px">\n    <div class="card rinfo">${Bt(t.game, 52)}<h3>${t.name}</h3><div class="tg"><span>${t.reason || "已结束"}</span>${((__h) => (__h ? `<span class="o"><i>房主</i><s>${__h}</s>${t.host ? "<u>（我）</u>" : ""}</span>` : ""))(t.hn || (t.seats.find((__s) => (t.host ? __s.me : !__s.me)) || {}).name)}</div><em>房号 ${t.code}</em><hr><div class="g4"><div><span>开始时间</span><b>${t.t}</b></div><div><span>时长</span><b>${t.dur || 1} 分钟</b></div><div><span>局数</span><b>${t.done}/${t.total} 局</b></div><div><span>人数</span><b>${t.n} 人</b></div></div><p>规则：${c}</p></div>\n    ${
           t.done
-            ? `<div class="mysc ${e.score < 0 ? "l" : ""}"><span>我的得分</span><p>${t.pend ? "名次待定" : "第 " + e.rank + " 名"} · ${t.mineN ? "参与 " + t.mineN + " 局 · " : ""}赢 ${a(s)} 局${t.pend ? "" : " · 单局最高 " + l(r)}</p><b class="${o(e.score)}">${l(e.score)}</b></div>\n    <div class="sect2"><h2>玩家得分</h2><span>按得分从高到低</span></div><div class="card ptab"><div class="th"><span>名次</span><span>玩家</span><span>赢局</span><span>得分</span></div>${n
+            ? `<div class="mysc ${e.score < 0 ? "l" : ""}"><span>我的得分</span><p>${t.pend ? "名次待定" : "第 " + e.rank + " 名"} · ${t.mineN ? "参与 " + t.mineN + " 局 · " : ""}赢 ${a(s)} 局${t.pend ? "" : " · 单局最高 " + l(r)}</p><b class="${o(e.score)} ${l(e.score).length > 6 ? "lg" : ""}">${l(e.score)}</b></div>\n    <div class="sect2"><h2>玩家得分</h2><span>按得分从高到低</span></div><div class="card ptab"><div class="th"><span>名次</span><span>玩家</span><span>赢局</span><span>得分</span></div>${n
                 .map((s) => {
                   const e = t.seats[s];
-                  return `<div class="tr ${e.me ? "me" : ""}"><i class="rk ${1 !== e.rank || t.pend ? "" : "g"}">${t.pend ? "—" : e.rank}</i>${kt(e.ava, 32)}<b>${e.name}${e.me ? "<u>我</u>" : ""}${e.left ? '<u class="g">已退出</u>' : e.from > 1 ? '<u class="g">第 ' + e.from + " 局加入</u>" : ""}</b><span>${a(s)}</span><em class="${o(e.score)}">${l(e.score)}</em></div>`;
+                  return `<div class="tr ${e.me ? "me" : ""}"><i class="rk ${1 !== e.rank || t.pend ? "" : "g"}">${t.pend ? "—" : e.rank}</i>${kt(e.ava, 32)}<b><s>${e.name}</s>${e.me ? "<u>我</u>" : ""}${e.left ? '<u class="g">已退出</u>' : e.from > 1 ? '<u class="g">第 ' + e.from + " 局加入</u>" : ""}</b><span>${a(s)}</span><em class="${o(e.score)}">${l(e.score)}</em></div>`;
                 })
                 .join(
                   "",
@@ -3486,7 +3489,7 @@
   function ls(t, s) {
     const e = t.findIndex((t) => t.me),
       n = t.length > 4;
-    return `<table class="ht ${n ? "many" : ""}"><tr><th>局</th>${t.map((t, s) => `<th class="${s === e ? "me" : ""} ${t.left ? "lf" : ""}"><span>${n ? "" : kt(t.ava, 20)}${t.name.slice(0, n ? 2 : 3)}</span>${t.left ? "<i>已退出</i>" : t.from > 1 ? "<i>后加入</i>" : ""}</th>`).join("")}</tr>${s.map((t, s) => `<tr><td>第 ${s + 1} 局</td>${t.map((t, s) => (null == t ? `<td class="na ${s === e ? "me" : ""}">—</td>` : `<td class="${o(t)} ${s === e ? "me" : ""}">${l(t)}</td>`)).join("")}</tr>`).join("")}<tr class="sum"><td>合计</td>${t.map((t, s) => `<td class="${o(t.score)} ${s === e ? "me" : ""}">${l(t.score)}</td>`).join("")}</tr></table>`;
+    return `<table class="ht ${n ? "many" : ""}"><tr><th>局</th>${t.map((t, s) => `<th class="${s === e ? "me" : ""} ${t.left ? "lf" : ""}"><span>${n ? "" : kt(t.ava, 20)}${t.name.slice(0, n ? 2 : 3)}</span>${t.left ? "<i>已退出</i>" : t.from > 1 ? "<i>后加入</i>" : ""}</th>`).join("")}</tr>${s.map((t, s) => `<tr><td>第 ${s + 1} 局</td>${t.map((t, s) => (null == t ? `<td class="na ${s === e ? "me" : ""}">—</td>` : `<td class="${o(t)} ${s === e ? "me" : ""}">${l(t)}</td>`)).join("")}</tr>`).join("")}<tr class="sum"><td>合计</td>${t.map((t, s) => `<td class="${o(t.score)} ${s === e ? "me" : ""} ${l(t.score).length > 7 ? "lg" : ""}">${l(t.score)}</td>`).join("")}</tr></table>`;
   }
   const os = { left: [12, 254], right: [314, 254], top: [163, 88] };
   function rs(t, s, e, n = {}) {
@@ -4086,7 +4089,12 @@
                   .join("")}`
               : `已选${ft(n)}`
           }<em>松手不打出</em></div>`;
-        }
+        } else
+          n &&
+            0 === s.need &&
+            null === s.drawn &&
+            !s.ask &&
+            (v = '<div class="tingp need">已碰牌，<em>请打出一张牌</em></div>');
         return `${Object.keys(a)
           .map((t) => o(+t) + r(+t))
           .join(
@@ -4132,7 +4140,7 @@
         });
       },
       h = s.mk ? s.mk[0] : [];
-    return `<div class="mjhand ${t.auto ? "dimh" : ""}">${e
+    return `<div class="mjhand ${t.auto ? "dimh" : 0 === s.turn && 0 === s.need && "play" === s.ph && null === s.drawn && !s.ask ? "need" : ""}">${e
       .slice(0, p)
       .map((t, s) =>
         u(
@@ -5563,6 +5571,10 @@
       }
       return l;
     }),
+    te(k.mj, "afterPong", function (t, s, e) {
+      const r = t(s, e);
+      return (zs() && 0 === e && !s.auto && (Xs.prompt(), Ds(30)), r);
+    }),
     te(k.mj, "toVoid", function (t, s) {
       const r = t(s);
       return (
@@ -6143,14 +6155,12 @@
           e = s.g,
           n = +t.k,
           a = +t.i;
-        if (
-          !(
-            0 !== e.turn ||
-            0 !== e.need ||
-            "play" !== e.ph ||
-            (e.ask && e.ask.pending)
-          )
-        )
+        if (!(
+          0 !== e.turn ||
+          0 !== e.need ||
+          "play" !== e.ph ||
+          (e.ask && e.ask.pending)
+        ))
           return e.sc &&
             ut(n) !== e.void[0] &&
             e.hands[0].some((t) => ut(t) === e.void[0])
@@ -7238,7 +7248,7 @@
     const s = t.seats,
       n = s.map((t) => t.name),
       a = s.map((t, s) => s).filter((t) => !s[t].left);
-    for (; a.length < t.n; ) {
+    for (; a.length < t.n;) {
       const l = f.filter((t) => t[0] !== u.name && !n.includes(t[0])),
         o = l[e(l.length)] || ["新朋友", 3];
       (n.push(o[0]),
@@ -7303,6 +7313,7 @@
           total: t.rules.rounds,
           n: t.rules.players,
           host: 0 === t.host,
+          hn: (t.seats[t.host] || {}).name,
           fee: t.fee,
           reason: "中途退出",
           pend: d,
@@ -7342,7 +7353,7 @@
       Rt(
         t.hist.length
           ? d
-            ? `已退出，当前 ${l(e.score)} 分，名次待定`
+            ? `已退出，当前 ${l(e.score)} 分`
             : `已退出，${l(e.score)} 分已计入战绩`
           : "已退出房间",
       ));
@@ -7760,7 +7771,7 @@
               return e;
             }),
             p = [];
-          for (; r.length; ) p.push(r.splice((13 * p.length) % r.length, 1)[0]);
+          for (; r.length;) p.push(r.splice((13 * p.length) % r.length, 1)[0]);
           return (
             (l.wall = p.slice(0, void 0 === n.wall ? 40 : n.wall)),
             (l.ph = "play"),
