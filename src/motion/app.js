@@ -4917,12 +4917,7 @@
                     : "single_") +
                 qs[e];
         })(s);
-    if (
-      0 === (l || "").indexOf("vo_mj_") &&
-      "f" !== a &&
-      !/^vo_mj_(pung|kong|hu|selfdraw)$/.test(l)
-    )
-      return;
+    if ("vo_mj_hu" === l && "cantonese" === __mjl()) return;
     if (
       Ws.ok &&
       l &&
@@ -4932,7 +4927,15 @@
           : 0 === s.indexOf("vo_mj_"))(a, l)
     )
       return (function (t, s, e) {
-        const n = Ws.base + ("f" === t ? "female/" : "male/") + s + ".mp3";
+        const n =
+          Ws.base +
+          (0 === s.indexOf("vo_mj_")
+            ? "mj/" + __mjl() + "/"
+            : "f" === t
+              ? "female/"
+              : "male/") +
+          s +
+          ".mp3";
         if (!e) {
           Ws.gen++;
           try {
@@ -4940,15 +4943,16 @@
           } catch (t) {}
           Ws.q = Promise.resolve();
         }
-        const a = Ws.gen;
+        const a = Ws.gen,
+          __k = /^vo_ddz_left/.test(s);
         Ws.q = Ws.q.then(
           () =>
             new Promise((t) => {
-              if (a !== Ws.gen || !u.sound) return t();
+              if ((!__k && a !== Ws.gen) || !u.sound) return t();
               const _el = () => {
                 try {
                   const s = new Audio(n);
-                  ((Ws.cur = s), (s.onended = s.onerror = () => t()));
+                  (__k || (Ws.cur = s), (s.onended = s.onerror = () => t()));
                   const e = s.play();
                   e && e.catch && e.catch(() => t());
                 } catch (s) {
@@ -4974,17 +4978,18 @@
                   ))
               )
                 .then((s) => {
-                  if (a !== Ws.gen || !u.sound) return t();
+                  if ((!__k && a !== Ws.gen) || !u.sound) return t();
                   const e = _c.createBufferSource();
                   ((e.buffer = s),
                     e.connect(_c.destination),
-                    (Ws.cur = {
-                      pause() {
-                        try {
-                          e.stop();
-                        } catch (s) {}
-                      },
-                    }),
+                    __k ||
+                      (Ws.cur = {
+                        pause() {
+                          try {
+                            e.stop();
+                          } catch (s) {}
+                        },
+                      }),
                     (e.onended = () => t()),
                     e.start());
                 })
@@ -5022,6 +5027,273 @@
           speechSynthesis.speak(o));
       } catch (t) {}
   }
+  const __r3 = () => Math.floor(3 * Math.random()),
+    __bidv = (g, b) => {
+      const h = g.bestSeat >= 0;
+      return b
+        ? h
+          ? ["抢地主", !1, "vo_ddz_rob_" + (1 + __r3())]
+          : ["叫地主", !1, "vo_ddz_call"]
+        : h
+          ? ["不抢", !1, "vo_ddz_norob"]
+          : ["不叫", !1, "vo_ddz_bid_0"];
+    },
+    __playv = (g, o, x) => {
+      if (g.last && /^(t1|t2|st|ps|pl\d|f2|f4)$/.test(o.t)) {
+        const i = __r3();
+        return [["大你", "管上", "压死"][i], !1, "vo_ddz_beat_" + (i + 1)];
+      }
+      return [x];
+    },
+    __passv = () =>
+      [
+        ["不要", !1, "vo_ddz_pass"],
+        ["要不起", !1, "vo_ddz_cant"],
+        ["不要", !1, "vo_ddz_pass_2"],
+        ["不要", !1, "vo_ddz_pass_3"],
+      ][Math.floor(4 * Math.random())];
+  const __sb = {},
+    __mjl = () => {
+      const r = u.room;
+      return r && "sc" === r.tpl ? "sichuan" : "cantonese";
+    };
+  let __act = "",
+    __pl = null;
+  function __sx(name, at) {
+    if (!zs() || !Ws.ok || !u.sound) return !1;
+    const url = Ws.base + (name.indexOf("/") < 0 ? "sfx/" : "") + name + ".mp3",
+      d = at || 0;
+    let c = null;
+    try {
+      c = Bs();
+    } catch (t) {}
+    const el = () => {
+      try {
+        const a = new Audio(url),
+          p = a.play();
+        p && p.catch && p.catch(() => {});
+      } catch (t) {}
+    };
+    if (!c || "undefined" == typeof fetch) return (setTimeout(el, 1e3 * d), !0);
+    (
+      __sb[url] ||
+      (__sb[url] = fetch(url)
+        .then((t) => {
+          if (!t.ok) throw 0;
+          return t.arrayBuffer();
+        })
+        .then((t) => new Promise((s, e) => c.decodeAudioData(t, s, e))))
+    )
+      .then((b) => {
+        if (!u.sound) return;
+        const s = c.createBufferSource();
+        ((s.buffer = b), s.connect(c.destination), s.start(c.currentTime + d));
+      })
+      .catch(() => {
+        (delete __sb[url], setTimeout(el, 1e3 * d));
+      });
+    return !0;
+  }
+  const __rn = (p, n) => p + "_" + (1 + Math.floor(n * Math.random())),
+    __gm = () => {
+      const r = u.room;
+      return r ? r.game : "";
+    },
+    __SF = {
+      dle: "deal_1 deal_2 deal_3 pick_1 pick_2 pick_3 hint invalid tick round_win round_lose dle_single_1 dle_single_2 dle_single_3 dle_pair dle_triple dle_five dle_straight dle_flush dle_fullhouse dle_four dle_sflush dle_pass_1 dle_pass_2 dle_last1 dle_turn dle_first dle_lead",
+      sss: "deal_1 deal_2 deal_3 pick_1 pick_2 pick_3 hint invalid tick round_win round_lose sss_place_1 sss_place_2 sss_unplace sss_reset sss_confirm sss_open_1 sss_open_2 sss_open_3 sss_lane_win sss_lane_lose sss_lane_tie sss_special sss_gun_1 sss_gun_2 sss_sweep sss_draw",
+    },
+    __pre = (g) => {
+      if (!Ws.ok || "undefined" == typeof fetch) return;
+      let c = null;
+      try {
+        c = Bs();
+      } catch (t) {}
+      c &&
+        (__SF[g] || "").split(" ").forEach((n) => {
+          const url = Ws.base + "sfx/" + n + ".mp3";
+          __sb[url] ||
+            ((__sb[url] = fetch(url)
+              .then((t) => {
+                if (!t.ok) throw 0;
+                return t.arrayBuffer();
+              })
+              .then((t) => new Promise((s, e) => c.decodeAudioData(t, s, e)))),
+            __sb[url].catch(() => {
+              delete __sb[url];
+            }));
+        });
+    },
+    __sshow = (g, seat) => {
+      if (!__sx("sss_open_1", 0.25)) return !1;
+      0 === seat && __sx("sss_confirm");
+      const sc = g.score || {},
+        me = !(u.room && u.room.spec),
+        sp = sc.sp && sc.sp.some((t) => t);
+      sp && __sx("sss_special", 0.05);
+      [0, 1, 2].forEach((k) => {
+        k && __sx("sss_open_" + (k + 1), 0.25 + k);
+        if (me && sc.lane && sc.lane[0] && !(sc.sp && sc.sp[0])) {
+          const v = sc.lane[0][k];
+          __sx(
+            v > 0 ? "sss_lane_win" : v < 0 ? "sss_lane_lose" : "sss_lane_tie",
+            0.8 + k,
+          );
+        }
+      });
+      return !0;
+    },
+    __sgun = (g, t) => {
+      if (!Ws.ok || !u.sound) return !1;
+      const n = Math.min(4, t);
+      for (let i = 0; i < n; i++)
+        __sx("sss_gun_" + ((i % 2) + 1), 3.25 + 0.42 * i);
+      const sc = g.score || {};
+      n &&
+        sc.pairs &&
+        sc.pairs.some((t) => t && t.sweep) &&
+        __sx("sss_sweep", 3.35 + 0.42 * n);
+      return !0;
+    };
+  [
+    [
+      "sel",
+      (g) =>
+        "sss" === g && "lane" === __act
+          ? __sx(__rn("sss_place", 2))
+          : "sss" === g && "unplace" === __act
+            ? __sx("sss_unplace")
+            : __sx(__rn("pick", 3)),
+    ],
+    [
+      "tap",
+      (g) =>
+        ("dle" === g && "hint" === __act) || ("sss" === g && "rec" === __act)
+          ? __sx("hint")
+          : "sss" === g && "reset" === __act
+            ? __sx("sss_reset")
+            : "sss" === g && "sssOk" === __act && Ws.ok,
+    ],
+    [
+      "deal",
+      (g, n, sp = 0.045) => {
+        if (!__sx("deal_1", 0)) return !1;
+        for (let i = 1; i < n; i++) __sx("deal_" + ((i % 3) + 1), i * sp);
+        return !0;
+      },
+    ],
+    [
+      "play",
+      (g, at) => {
+        if ("dle" !== g) return !1;
+        const q = __pl || { n: 1 };
+        return q.n >= 5
+          ? Ws.ok && u.sound
+          : __sx(
+              1 === q.n
+                ? __rn("dle_single", 3)
+                : 2 === q.n
+                  ? "dle_pair"
+                  : "dle_triple",
+              at,
+            );
+      },
+    ],
+    ["land", (g) => "dle" === g && Ws.ok],
+    [
+      "chain",
+      (g) =>
+        "dle" === g &&
+        __sx(
+          [
+            "dle_five",
+            "dle_straight",
+            "dle_flush",
+            "dle_fullhouse",
+            "dle_four",
+            "dle_sflush",
+          ][(__pl && __pl.cat) || 0] || "dle_five",
+        ),
+    ],
+    ["pass", (g) => "dle" === g && __sx(__rn("dle_pass", 2))],
+    ["alarm", (g, at) => "dle" === g && __sx("dle_last1", at)],
+    ["err", (g) => __sx("invalid")],
+    ["tick", (g) => __sx("tick")],
+  ].forEach(([k, fn]) => {
+    const o = Xs[k];
+    Xs[k] = (...a) => {
+      const g = __gm();
+      if (("dle" === g || "sss" === g) && fn(g, ...a)) return;
+      return o(...a);
+    };
+  });
+  let __rh = null;
+  function __rs(room, kind) {
+    const pm =
+        room &&
+        {
+          ddz: { win: "result/win", lose: "result/lose", end: "result/end" },
+          dle: { win: "sfx/round_win", lose: "sfx/round_lose" },
+          sss: {
+            win: "sfx/round_win",
+            lose: "sfx/round_lose",
+            end: "sfx/sss_draw",
+          },
+        }[room.game],
+      pp = pm && pm[kind];
+    if (!pp || !Ws.ok || !u.sound) return !1;
+    try {
+      __rh && __rh();
+    } catch (t) {}
+    const url = Ws.base + pp + ".mp3",
+      g = room.g;
+    let src = null,
+      el = null,
+      done = !1;
+    const stop = () => {
+      ((done = !0), clearInterval(iv));
+      try {
+        src && src.stop();
+      } catch (t) {}
+      try {
+        el && el.pause();
+      } catch (t) {}
+      __rh === stop && (__rh = null);
+    };
+    __rh = stop;
+    const iv = setInterval(() => {
+        (u.room !== room || room.g !== g || !u.sound) && stop();
+      }, 250),
+      viaEl = () => {
+        if (!done)
+          try {
+            ((el = new Audio(url)), (el.onended = stop));
+            const t = el.play();
+            t && t.catch && t.catch(() => {});
+          } catch (t) {}
+      };
+    let c = null;
+    try {
+      c = Bs();
+    } catch (t) {}
+    if (!c || "undefined" == typeof fetch) return (viaEl(), !0);
+    fetch(url)
+      .then((t) => {
+        if (!t.ok) throw 0;
+        return t.arrayBuffer();
+      })
+      .then((t) => new Promise((s, e) => c.decodeAudioData(t, s, e)))
+      .then((t) => {
+        done ||
+          ((src = c.createBufferSource()),
+          (src.buffer = t),
+          src.connect(c.destination),
+          (src.onended = stop),
+          src.start());
+      })
+      .catch(viaEl);
+    return !0;
+  }
   function te(t, s, e) {
     const n = t[s];
     t[s] = function (...t) {
@@ -5055,10 +5327,7 @@
     te(k.ddz, "bid", function (t, s, e, n) {
       const a = s.g,
         l = zs() && "bid" === a.ph && a.turn === e;
-      l &&
-        (Dt("b" + e),
-        n ? Xs.bid(n) : Xs.pass(),
-        _s(e, ["不叫", "一分", "两分", "三分"][n]));
+      l && (Dt("b" + e), n ? Xs.bid(n) : Xs.pass(), _s(e, ...__bidv(a, n)));
       const o = t(s, e, n);
       return (
         l &&
@@ -5098,27 +5367,31 @@
             (ee(s, e, 0, a, t),
               _s(
                 e,
-                ((t) => {
-                  const s = Zs[t.r];
-                  return (
-                    {
-                      single: s,
-                      pair: "对" + s,
-                      triple: "三个" + s,
-                      t1: "三带一",
-                      t2: "三带一对",
-                      st: "顺子",
-                      ps: "连对",
-                      pl0: "飞机",
-                      pl1: "飞机",
-                      pl2: "飞机",
-                      f2: "四带二",
-                      f4: "四带两对",
-                      bomb: "炸弹",
-                      rocket: "王炸",
-                    }[t.t] || ""
-                  );
-                })(o),
+                ...__playv(
+                  l,
+                  o,
+                  ((t) => {
+                    const s = Zs[t.r];
+                    return (
+                      {
+                        single: s,
+                        pair: "对" + s,
+                        triple: "三个" + s,
+                        t1: "三带一",
+                        t2: "三带一对",
+                        st: "顺子",
+                        ps: "连对",
+                        pl0: "飞机",
+                        pl1: "飞机",
+                        pl2: "飞机",
+                        f2: "四带二",
+                        f4: "四带两对",
+                        bomb: "炸弹",
+                        rocket: "王炸",
+                      }[t.t] || ""
+                    );
+                  })(o),
+                ),
               ),
               (2 !== a && 1 !== a) ||
                 _s(e, 2 === a ? "我就剩两张牌了" : "我就剩一张牌了", !0),
@@ -5131,10 +5404,7 @@
                     : "ps" === o.t
                       ? Cs.chain("连对")
                       : "p" === o.t[0] && "l" === o.t[1] && Cs.plane());
-          } else
-            (Dt("p" + e),
-              Xs.pass(),
-              _s(e, Math.random() < 0.5 ? "不要" : "要不起"));
+          } else (Dt("p" + e), Xs.pass(), _s(e, ...__passv()));
       }
       return t(s, e, n, a);
     }),
@@ -5162,8 +5432,23 @@
         zs() &&
           (Object.keys(Xt).forEach((t) => delete Xt[t]),
           Dt("deal"),
+          __pre("dle"),
           Xs.deal(13)),
         t(s)
+      );
+    }),
+    te(k.dle, "step", function (t, s) {
+      const r = t(s),
+        g = s.g;
+      return (
+        zs() &&
+          g &&
+          "play" === g.ph &&
+          s.seats[g.turn] &&
+          s.seats[g.turn].me &&
+          !s.auto &&
+          __sx(g.first ? "dle_first" : g.last ? "dle_turn" : "dle_lead"),
+        r
       );
     }),
     te(k.dle, "play", function (t, s, e, n) {
@@ -5173,6 +5458,7 @@
           if (!this.legal(s, e, n)) {
             const t = U(n, s.rules.flush),
               l = t && t.cat >= 4;
+            __pl = { n: n.length, cat: (t && t.cat) || 0 };
             (ee(s, e, 0, a.hands[e].length - n.length, l),
               t && t.cat && Cs.chain(C[t.cat], 0 === e ? 400 : 330));
           }
@@ -5272,12 +5558,23 @@
         l = t(s, e, n);
       if (zs() && "swapped" === a.ph) {
         Dt("deal");
-        for (let t = 0; t < 3; t++) Xs.tile(0.12 * t);
+        if (!__sx("mj/desk/exchange"))
+          for (let t = 0; t < 3; t++) Xs.tile(0.12 * t);
       }
       return l;
     }),
+    te(k.mj, "toVoid", function (t, s) {
+      const r = t(s);
+      return (
+        zs() && s.g && "void" === s.g.ph && __sx("mj/desk/choose_missing"),
+        r
+      );
+    }),
     te(k.mj, "finish", function (t, s, e) {
-      return (zs() && "流局" === e && Dt("flow"), t(s, e));
+      return (
+        zs() && "流局" === e && (Dt("flow"), __sx("mj/desk/draw")),
+        t(s, e)
+      );
     }),
     te(k.mj, "hu", function (t, s, n, a, l, o) {
       const a_sd = null === a || a < 0;
@@ -5301,7 +5598,8 @@
           "horse" === r.ph)
         )
           (Dt("horse", 450),
-            r.horses.forEach((t, s) => Xs.flip(0.45 + 0.2 * s)),
+            __sx("mj/desk/horses", 0.45) ||
+              r.horses.forEach((t, s) => Xs.flip(0.45 + 0.2 * s)),
             r.hit && r.hit.hit && Xs.coin(0.45 + 0.2 * r.horses.length + 0.2));
         else {
           const t = se(s, n[0]);
@@ -5314,6 +5612,7 @@
         zs() &&
           (Object.keys(Xt).forEach((t) => delete Xt[t]),
           Dt("deal"),
+          __pre("sss"),
           Xs.deal(13, 0.04)),
         t(s)
       );
@@ -5325,13 +5624,16 @@
       if (zs() && o)
         if ("show" === a.ph && "show" !== l) {
           (Dt("show", 250),
-            [0, 1, 2].forEach((t) => {
-              for (let s = 0; s < 4; s++) Xs.flip(0.25 + t + 0.05 * s);
-            }));
+            __sshow(a, e) ||
+              [0, 1, 2].forEach((t) => {
+                for (let s = 0; s < 4; s++) Xs.flip(0.25 + t + 0.05 * s);
+              }));
           const t = a.score.shots.reduce((t, s) => t + s.length, 0);
-          for (let s = 0; s < Math.min(9, 3 * t); s++) Xs.gun(3.25 + 0.14 * s);
+          if (!__sgun(a, t))
+            for (let s = 0; s < Math.min(9, 3 * t); s++)
+              Xs.gun(3.25 + 0.14 * s);
           t && setTimeout(() => Ds([40, 100, 40, 100, 40]), 3250);
-        } else Xs.ready();
+        } else (0 === e && __sx("sss_confirm")) || Xs.ready();
       return o;
     }));
   const ne = j;
@@ -5394,7 +5696,7 @@
         a = () => {
           (ne(t),
             t.win
-              ? (Xs.win(),
+              ? (__rs(s, s.spec ? "end" : "win") || Xs.win(),
                 (function () {
                   const t = [
                     "#FFD25E",
@@ -5410,7 +5712,9 @@
                   );
                 })(),
                 Ds([30, 60, 30]))
-              : t.delta[0] < 0 && Xs.lose(),
+              : t.delta[0] < 0
+                ? __rs(s, s.spec ? "end" : "lose") || Xs.lose()
+                : __rs(s, "end"),
             (function () {
               const t = Date.now() + 380,
                 s = () => {
@@ -5821,7 +6125,8 @@
           s = t.g;
         if (s.arr.head.length + s.arr.mid.length + s.arr.tail.length < 13)
           return Rt("三道摆满后方可确认");
-        k.sss.submit(t, 0, s.arr) || Rt("牌型倒水，请调整后提交");
+        k.sss.submit(t, 0, s.arr) ||
+          (__sx("invalid"), Rt("牌型倒水，请调整后提交"));
       },
       sssDone: () => k.sss.finish(u.room),
       void: (t) => {
@@ -5947,7 +6252,7 @@
           (t) => {
             const s = t.target.closest && t.target.closest("[data-a]");
             if (!s) return;
-            const e = s.dataset.a;
+            const e = (__act = s.dataset.a);
             ["sel", "pick", "mjSel", "lane", "unplace"].includes(e)
               ? Xs.sel()
               : "play" !== e && "pass" !== e && "bid" !== e && Xs.tap();
@@ -7579,7 +7884,7 @@
               trig: "收到叫分消息、定地主消息",
               desc: "叫分结果在各自头像旁弹出。定地主后「地主」标从上方砸到头像上，顶部三张底牌依次翻开并提亮；0.64s 后底牌落进手牌相应位置，带一次高亮。轮到我时底部出现叫分按钮和 10 秒倒计时。",
               snd: "叫几分响几个上行音，不叫是一声下行音；定地主三声翻牌 + 提示音",
-              vo: "「一分」「两分」「三分」「不叫」",
+              vo: "「叫地主」「抢地主」「不抢」「不叫」；气泡仍显示所叫的分数",
               run() {
                 const t = P("ddz", "classic", { rounds: 8, double: !1 }, j),
                   s = B(t, 3);
@@ -7645,7 +7950,7 @@
               trig: "癞子玩法定地主后；出的牌里带癞子且有多种解释时",
               desc: "定地主 0.5s 后轻提示「本局癞子：8」，顶部信息条出现癞子标，手里的癞子牌带「癞」角标并排到最左。选了带癞子的牌点出牌时，如果有多种解释，底部弹出「选择打法」，点哪种就按哪种出；软炸、硬炸、纯癞子炸的倍数不同。",
               snd: "定癞子一声金币音；选牌轻「嗒」；顺子有上行琶音",
-              vo: "「三分」「顺子」",
+              vo: "「叫地主」「顺子」",
               run() {
                 const t = B(P("ddz", "laizi", { rounds: 8, double: !1 }, j), 3);
                 ((t.ph = "bid"),
@@ -7734,7 +8039,7 @@
               trig: "点出牌，或收到其他人的出牌消息",
               desc: "自己的牌从手牌原位置飞到出牌区并缩到 36×50，落下前有一次轻微过冲；手牌同时向中间合拢。对手的牌从头像方向缩放飞入各自的出牌区。出牌后轮转高亮移到下一家，倒计时重置。",
               snd: "出牌「啪」+ 落桌声；自己出牌轻震 10ms",
-              vo: "报牌型：「对八」「对J」；不出随机报「不要」或「要不起」",
+              vo: "首出报牌型；跟牌时单张、对子、三张报点数，其余牌型随机报「大你」「管上」「压死」；不出随机报一句",
               run() {
                 const [t, s] = M(
                   T,
@@ -7899,7 +8204,7 @@
               trig: "某家出完牌后剩 2 张或 1 张",
               desc: "出牌后 0.2s，那一家的张数角标变红并放大闪烁 3 次。剩 1 张时另一家有三成半概率回一句「有点慌」。",
               snd: "三声短促警报",
-              vo: "「我就剩两张牌了」「我就剩一张牌了」，排在报牌型后面说",
+              vo: "「我就剩两张牌了」「我就剩一张牌了」，排在报牌型后面说；不会被后面的语音打断，可以和下一句重叠",
               run() {
                 const [t, s] = M(T, "K♦ K♣ 7♦ 4♦", "A♦ Q♥ 10♣ 9♣ 6♥ 5♣ 4♣");
                 ((s.turn = 1),
@@ -7922,7 +8227,7 @@
               trig: "点不出，或手里无可压过的牌",
               desc: "手里没有能压的牌时，出牌按钮整排换成一个「要不起」。点了以后出牌区弹出「不出」标，轮到下一家。两家都不出，桌面清空，回到最后出牌的人先出。",
               snd: "一声下行音",
-              vo: "「不要」「要不起」随机报一句，不按有没有牌能压区分",
+              vo: "「不要」「要不起」等四句录音随机报一句，不按有没有牌能压区分",
               run() {
                 const [t, s] = M(
                   "K♠ Q♦ J♣ 10♥ 9♦ 8♠ 8♥ 7♣ 6♦ 5♠ 3♥ 3♣",
@@ -7999,7 +8304,7 @@
               ease: K,
               trig: "本局结束且自己赢",
               desc: "最后一手牌和它的特效播完，结算面板从底部滑上来。自己的输赢分从 0 滚到最终值（先快后慢），46 片彩带从顶部洒落。面板里其他人按 0.9s、2.2s、3.5s 的节奏依次亮起「已准备」。",
-              snd: "四个音的上行 + 和弦；震动 30-60-30",
+              snd: "斗地主播胜利音乐（录音，约 5 秒，下一局开始或离开牌桌时停止），其他玩法是四个音的上行 + 和弦；震动 30-60-30",
               vo: "最后一手照常报牌",
               run() {
                 const [t, s] = M("K♠ K♥", "J♦ 9♠ 7♦ 4♠", "A♦ Q♥ 10♣ 9♣ 6♥ 5♣");
@@ -8015,7 +8320,7 @@
               ease: K,
               trig: "本局结束且自己输",
               desc: "对手出完最后一手，等 0.55s 弹出结算面板。标题和分数用冷色，不洒彩带；自己的分数同样从 0 滚到最终值。",
-              snd: "四个音的下行",
+              snd: "斗地主播失败音乐（录音，约 6 秒），其他玩法是四个音的下行",
               vo: "对手最后一手照常报牌",
               run() {
                 const [t, s] = M(T, "7♦", "A♦ Q♥ 10♣ 9♣ 6♥ 5♣");
@@ -8082,7 +8387,7 @@
               ease: K,
               trig: "打出五张牌型：顺子、同花、葫芦、四条带一、同花顺",
               desc: "出牌的飞行和合拢与斗地主一致。五张牌型会扫过一条牌型横幅；对手出的横幅靠上（y=330），自己出的靠下（y=400），不会盖住刚出的牌。四条带一和同花顺算大牌，对手有概率回快捷语。",
-              snd: "出牌声 + 上行琶音",
+              snd: "录音：单张、对子、三张各有落桌声；五张牌型按顺子、同花、葫芦、四条带一、同花顺各一声；不出、报单、轮到我各有提示音",
               vo: "大老二暂不报牌",
               run() {
                 const t = P("dle", "dle", { rounds: 8 }, [
@@ -8131,7 +8436,7 @@
               trig: "轮到自己摸牌；点一下或上滑打出",
               desc: "摸到的牌从右侧滑入，与手牌隔开一个身位。点一下牌（或按住上滑超过 24）直接打出，长按可预览打出后听什么：牌在牌河里先放大到 1.55 倍停一下让四家都看清，再缩回原位，最新一张带高亮。之后轮到下家，中间罗盘指向当前出牌人。",
               snd: "摸牌轻响；打牌清脆的落桌声",
-              vo: "打出时报牌名：「三万」「幺鸡」「红中」",
+              vo: "打出时报牌名：四川血战用四川话，广东晃晃用粤语（一条念「一索」）；不分男女",
               run() {
                 const [t, s] = E(
                   "gd",
@@ -8155,7 +8460,7 @@
               trig: "别人打出的牌可以碰或杠；自己摸到第四张；自摸",
               desc: "可操作时「碰 / 杠 / 胡 / 过」从底部依次升起，带 8 秒倒计时。碰：牌组亮到左下副露区，中央「碰」大字从 2.2 倍缩到原大。暗杠：四张收进副露区，三家头像上飘出「−2」，自己飘「+6」，随后从牌墙尾部补一张。补到的牌成胡就是杠上开花，「自摸」大字弹出后进结算。",
               snd: "碰、杠是两声连续的牌响，杠多一声金币音并震 60ms；胡是一声低沉的锣并震 200ms",
-              vo: "「碰」「杠」「胡」",
+              vo: "「碰」「杠」；自摸念「自摸」；四川血战点炮胡念「胡了」，广东晃晃点炮胡不出人声",
               run() {
                 const [t, s] = E(
                   "gd",
@@ -8190,7 +8495,7 @@
               ease: Z,
               trig: "广东晃晃自摸，且房间开了买马",
               desc: "自摸后飘出三家的付分，桌面中央压暗并排出马牌（2 到 10 张，超过 6 张排两行），0.45s 后逐张翻开。翻完后中的马亮金边、没中的压暗，下方弹出「中 N 马 · 每家 X」。停留后进入结算。",
-              snd: "胡牌锣声；每翻一张一声翻牌；有中马时一声金币音",
+              snd: "胡牌锣声；进入翻马时播翻马提示音（录音）；有中马时一声金币音",
               vo: "无",
               run() {
                 const [t, s] = E(
@@ -8214,7 +8519,7 @@
               ease: K,
               trig: "四川血战开局，房间开了换三张",
               desc: "开局先选 3 张同一门的牌，选满后点确定。四家都选完，提示本局换牌方向（顺时针、逆时针或对家互换），换进来的 3 张从上方落进手牌并高亮。随后进入定缺：点万、筒、条其中一门，缺的那门牌会压暗并排到最右，必须先打完。",
-              snd: "选牌轻「嗒」；换牌三声牌响",
+              snd: "选牌轻「嗒」；换牌时播交牌声（录音）；进入定缺时播定缺提示音（录音）",
               vo: "无",
               run() {
                 const t = P("mj", "sc", { rounds: 8, swap3: !0 }, S),
@@ -8301,7 +8606,7 @@
               ease: K,
               trig: "牌墙摸完还有人没胡",
               desc: "牌墙摸完时桌面中央淡入「流局」横幅，随后进入结算：先查花猪（手里还有缺门的牌，赔给所有非花猪），再查大叫（没听牌的赔给听牌的人最大番数），没听牌的人退回本局收到的杠分。结算面板里逐条列出这些赔付。",
-              snd: "无专门音效，结算按输赢播放",
+              snd: "流局提示音（录音）；结算按输赢播放",
               vo: "无",
               run() {
                 const [t, s] = E(
@@ -8325,7 +8630,7 @@
               ease: Z,
               trig: "所有人摆牌完成",
               desc: "四家的牌按头道、中道、尾道分三拍翻开，每翻完一道，这一道的输赢分淡入。三道比完后，被打枪的人牌面上依次盖上弹孔，总分弹出。之后可以点开两两比牌明细。",
-              snd: "每道四声翻牌；每个弹孔一声枪响；有打枪时震动 40-100-40-100-40",
+              snd: "录音：头道、中道、尾道各一声开牌，随后是自己这一道赢、输或平的提示音；每次打枪一声枪响，全垒打另有一声；有打枪时震动 40-100-40-100-40",
               vo: "无",
               run() {
                 const t = P("sss", "sss", { rounds: 8 }, [
@@ -8370,7 +8675,7 @@
               ease: Z,
               trig: "房间开了特殊牌型，且手牌是三顺子、三同花、六对半、一条龙或至尊青龙",
               desc: "发到特殊牌型时，摆牌区上方出现金色提示条和「按特殊牌型提交」按钮，点了直接提交，不用摆三道。比牌时这家的牌整手摊开，不参与逐道比较，直接按牌型分向每家收分；到时间没操作也按特殊牌型提交。",
-              snd: "提交一声两连音；翻牌声同比牌",
+              snd: "录音：确认摆牌提示音，亮特殊牌型一声；开牌声同比牌",
               vo: "无",
               run() {
                 const t = B(
