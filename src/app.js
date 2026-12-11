@@ -4919,12 +4919,7 @@
                     : "single_") +
                 Js[e];
         })(s);
-    if (
-      0 === (l || "").indexOf("vo_mj_") &&
-      "f" !== n &&
-      !/^vo_mj_(pung|kong|hu|selfdraw)$/.test(l)
-    )
-      return;
+    if ("vo_mj_hu" === l && "cantonese" === __mjl()) return;
     if (
       Ks.ok &&
       l &&
@@ -4934,7 +4929,15 @@
           : 0 === s.indexOf("vo_mj_"))(n, l)
     )
       return (function (t, s, e) {
-        const a = Ks.base + ("f" === t ? "female/" : "male/") + s + ".mp3";
+        const a =
+          Ks.base +
+          (0 === s.indexOf("vo_mj_")
+            ? "mj/" + __mjl() + "/"
+            : "f" === t
+              ? "female/"
+              : "male/") +
+          s +
+          ".mp3";
         if (!e) {
           Ks.gen++;
           try {
@@ -4942,15 +4945,16 @@
           } catch (t) {}
           Ks.q = Promise.resolve();
         }
-        const n = Ks.gen;
+        const n = Ks.gen,
+          __k = /^vo_ddz_left/.test(s);
         Ks.q = Ks.q.then(
           () =>
             new Promise((t) => {
-              if (n !== Ks.gen || !f.sound) return t();
+              if ((!__k && n !== Ks.gen) || !f.sound) return t();
               const _el = () => {
                 try {
                   const s = new Audio(a);
-                  ((Ks.cur = s), (s.onended = s.onerror = () => t()));
+                  (__k || (Ks.cur = s), (s.onended = s.onerror = () => t()));
                   const e = s.play();
                   e && e.catch && e.catch(() => t());
                 } catch (s) {
@@ -4976,17 +4980,18 @@
                   ))
               )
                 .then((s) => {
-                  if (n !== Ks.gen || !f.sound) return t();
+                  if ((!__k && n !== Ks.gen) || !f.sound) return t();
                   const e = _c.createBufferSource();
                   ((e.buffer = s),
                     e.connect(_c.destination),
-                    (Ks.cur = {
-                      pause() {
-                        try {
-                          e.stop();
-                        } catch (s) {}
-                      },
-                    }),
+                    __k ||
+                      (Ks.cur = {
+                        pause() {
+                          try {
+                            e.stop();
+                          } catch (s) {}
+                        },
+                      }),
                     (e.onended = () => t()),
                     e.start());
                 })
@@ -5024,6 +5029,273 @@
           speechSynthesis.speak(o));
       } catch (t) {}
   }
+  const __r3 = () => Math.floor(3 * Math.random()),
+    __bidv = (g, b) => {
+      const h = g.bestSeat >= 0;
+      return b
+        ? h
+          ? ["抢地主", !1, "vo_ddz_rob_" + (1 + __r3())]
+          : ["叫地主", !1, "vo_ddz_call"]
+        : h
+          ? ["不抢", !1, "vo_ddz_norob"]
+          : ["不叫", !1, "vo_ddz_bid_0"];
+    },
+    __playv = (g, o, x) => {
+      if (g.last && /^(t1|t2|st|ps|pl\d|f2|f4)$/.test(o.t)) {
+        const i = __r3();
+        return [["大你", "管上", "压死"][i], !1, "vo_ddz_beat_" + (i + 1)];
+      }
+      return [x];
+    },
+    __passv = () =>
+      [
+        ["不要", !1, "vo_ddz_pass"],
+        ["要不起", !1, "vo_ddz_cant"],
+        ["不要", !1, "vo_ddz_pass_2"],
+        ["不要", !1, "vo_ddz_pass_3"],
+      ][Math.floor(4 * Math.random())];
+  const __sb = {},
+    __mjl = () => {
+      const r = f.room;
+      return r && "sc" === r.tpl ? "sichuan" : "cantonese";
+    };
+  let __act = "",
+    __pl = null;
+  function __sx(name, at) {
+    if (!ys() || !Ks.ok || !f.sound) return !1;
+    const url = Ks.base + (name.indexOf("/") < 0 ? "sfx/" : "") + name + ".mp3",
+      d = at || 0;
+    let c = null;
+    try {
+      c = ks();
+    } catch (t) {}
+    const el = () => {
+      try {
+        const a = new Audio(url),
+          p = a.play();
+        p && p.catch && p.catch(() => {});
+      } catch (t) {}
+    };
+    if (!c || "undefined" == typeof fetch) return (setTimeout(el, 1e3 * d), !0);
+    (
+      __sb[url] ||
+      (__sb[url] = fetch(url)
+        .then((t) => {
+          if (!t.ok) throw 0;
+          return t.arrayBuffer();
+        })
+        .then((t) => new Promise((s, e) => c.decodeAudioData(t, s, e))))
+    )
+      .then((b) => {
+        if (!f.sound) return;
+        const s = c.createBufferSource();
+        ((s.buffer = b), s.connect(c.destination), s.start(c.currentTime + d));
+      })
+      .catch(() => {
+        (delete __sb[url], setTimeout(el, 1e3 * d));
+      });
+    return !0;
+  }
+  const __rn = (p, n) => p + "_" + (1 + Math.floor(n * Math.random())),
+    __gm = () => {
+      const r = f.room;
+      return r ? r.game : "";
+    },
+    __SF = {
+      dle: "deal_1 deal_2 deal_3 pick_1 pick_2 pick_3 hint invalid tick round_win round_lose dle_single_1 dle_single_2 dle_single_3 dle_pair dle_triple dle_five dle_straight dle_flush dle_fullhouse dle_four dle_sflush dle_pass_1 dle_pass_2 dle_last1 dle_turn dle_first dle_lead",
+      sss: "deal_1 deal_2 deal_3 pick_1 pick_2 pick_3 hint invalid tick round_win round_lose sss_place_1 sss_place_2 sss_unplace sss_reset sss_confirm sss_open_1 sss_open_2 sss_open_3 sss_lane_win sss_lane_lose sss_lane_tie sss_special sss_gun_1 sss_gun_2 sss_sweep sss_draw",
+    },
+    __pre = (g) => {
+      if (!Ks.ok || "undefined" == typeof fetch) return;
+      let c = null;
+      try {
+        c = ks();
+      } catch (t) {}
+      c &&
+        (__SF[g] || "").split(" ").forEach((n) => {
+          const url = Ks.base + "sfx/" + n + ".mp3";
+          __sb[url] ||
+            ((__sb[url] = fetch(url)
+              .then((t) => {
+                if (!t.ok) throw 0;
+                return t.arrayBuffer();
+              })
+              .then((t) => new Promise((s, e) => c.decodeAudioData(t, s, e)))),
+            __sb[url].catch(() => {
+              delete __sb[url];
+            }));
+        });
+    },
+    __sshow = (g, seat) => {
+      if (!__sx("sss_open_1", 0.25)) return !1;
+      0 === seat && __sx("sss_confirm");
+      const sc = g.score || {},
+        me = !(f.room && f.room.spec),
+        sp = sc.sp && sc.sp.some((t) => t);
+      sp && __sx("sss_special", 0.05);
+      [0, 1, 2].forEach((k) => {
+        k && __sx("sss_open_" + (k + 1), 0.25 + k);
+        if (me && sc.lane && sc.lane[0] && !(sc.sp && sc.sp[0])) {
+          const v = sc.lane[0][k];
+          __sx(
+            v > 0 ? "sss_lane_win" : v < 0 ? "sss_lane_lose" : "sss_lane_tie",
+            0.8 + k,
+          );
+        }
+      });
+      return !0;
+    },
+    __sgun = (g, t) => {
+      if (!Ks.ok || !f.sound) return !1;
+      const n = Math.min(4, t);
+      for (let i = 0; i < n; i++)
+        __sx("sss_gun_" + ((i % 2) + 1), 3.25 + 0.42 * i);
+      const sc = g.score || {};
+      n &&
+        sc.pairs &&
+        sc.pairs.some((t) => t && t.sweep) &&
+        __sx("sss_sweep", 3.35 + 0.42 * n);
+      return !0;
+    };
+  [
+    [
+      "sel",
+      (g) =>
+        "sss" === g && "lane" === __act
+          ? __sx(__rn("sss_place", 2))
+          : "sss" === g && "unplace" === __act
+            ? __sx("sss_unplace")
+            : __sx(__rn("pick", 3)),
+    ],
+    [
+      "tap",
+      (g) =>
+        ("dle" === g && "hint" === __act) || ("sss" === g && "rec" === __act)
+          ? __sx("hint")
+          : "sss" === g && "reset" === __act
+            ? __sx("sss_reset")
+            : "sss" === g && "sssOk" === __act && Ks.ok,
+    ],
+    [
+      "deal",
+      (g, n, sp = 0.045) => {
+        if (!__sx("deal_1", 0)) return !1;
+        for (let i = 1; i < n; i++) __sx("deal_" + ((i % 3) + 1), i * sp);
+        return !0;
+      },
+    ],
+    [
+      "play",
+      (g, at) => {
+        if ("dle" !== g) return !1;
+        const q = __pl || { n: 1 };
+        return q.n >= 5
+          ? Ks.ok && f.sound
+          : __sx(
+              1 === q.n
+                ? __rn("dle_single", 3)
+                : 2 === q.n
+                  ? "dle_pair"
+                  : "dle_triple",
+              at,
+            );
+      },
+    ],
+    ["land", (g) => "dle" === g && Ks.ok],
+    [
+      "chain",
+      (g) =>
+        "dle" === g &&
+        __sx(
+          [
+            "dle_five",
+            "dle_straight",
+            "dle_flush",
+            "dle_fullhouse",
+            "dle_four",
+            "dle_sflush",
+          ][(__pl && __pl.cat) || 0] || "dle_five",
+        ),
+    ],
+    ["pass", (g) => "dle" === g && __sx(__rn("dle_pass", 2))],
+    ["alarm", (g, at) => "dle" === g && __sx("dle_last1", at)],
+    ["err", (g) => __sx("invalid")],
+    ["tick", (g) => __sx("tick")],
+  ].forEach(([k, fn]) => {
+    const o = Bs[k];
+    Bs[k] = (...a) => {
+      const g = __gm();
+      if (("dle" === g || "sss" === g) && fn(g, ...a)) return;
+      return o(...a);
+    };
+  });
+  let __rh = null;
+  function __rs(room, kind) {
+    const pm =
+        room &&
+        {
+          ddz: { win: "result/win", lose: "result/lose", end: "result/end" },
+          dle: { win: "sfx/round_win", lose: "sfx/round_lose" },
+          sss: {
+            win: "sfx/round_win",
+            lose: "sfx/round_lose",
+            end: "sfx/sss_draw",
+          },
+        }[room.game],
+      pp = pm && pm[kind];
+    if (!pp || !Ks.ok || !f.sound) return !1;
+    try {
+      __rh && __rh();
+    } catch (t) {}
+    const url = Ks.base + pp + ".mp3",
+      g = room.g;
+    let src = null,
+      el = null,
+      done = !1;
+    const stop = () => {
+      ((done = !0), clearInterval(iv));
+      try {
+        src && src.stop();
+      } catch (t) {}
+      try {
+        el && el.pause();
+      } catch (t) {}
+      __rh === stop && (__rh = null);
+    };
+    __rh = stop;
+    const iv = setInterval(() => {
+        (f.room !== room || room.g !== g || !f.sound) && stop();
+      }, 250),
+      viaEl = () => {
+        if (!done)
+          try {
+            ((el = new Audio(url)), (el.onended = stop));
+            const t = el.play();
+            t && t.catch && t.catch(() => {});
+          } catch (t) {}
+      };
+    let c = null;
+    try {
+      c = ks();
+    } catch (t) {}
+    if (!c || "undefined" == typeof fetch) return (viaEl(), !0);
+    fetch(url)
+      .then((t) => {
+        if (!t.ok) throw 0;
+        return t.arrayBuffer();
+      })
+      .then((t) => new Promise((s, e) => c.decodeAudioData(t, s, e)))
+      .then((t) => {
+        done ||
+          ((src = c.createBufferSource()),
+          (src.buffer = t),
+          src.connect(c.destination),
+          (src.onended = stop),
+          src.start());
+      })
+      .catch(viaEl);
+    return !0;
+  }
   function Fs(t, s, e) {
     const a = t[s];
     t[s] = function (...t) {
@@ -5057,10 +5329,7 @@
     Fs(x.ddz, "bid", function (t, s, e, a) {
       const n = s.g,
         l = ys() && "bid" === n.ph && n.turn === e;
-      l &&
-        (jt("b" + e),
-        a ? Bs.bid(a) : Bs.pass(),
-        Ws(e, ["不叫", "一分", "两分", "三分"][a]));
+      l && (jt("b" + e), a ? Bs.bid(a) : Bs.pass(), Ws(e, ...__bidv(n, a)));
       const o = t(s, e, a);
       return (
         l &&
@@ -5100,27 +5369,31 @@
             ($s(s, e, 0, n, t),
               Ws(
                 e,
-                ((t) => {
-                  const s = Cs[t.r];
-                  return (
-                    {
-                      single: s,
-                      pair: "对" + s,
-                      triple: "三个" + s,
-                      t1: "三带一",
-                      t2: "三带一对",
-                      st: "顺子",
-                      ps: "连对",
-                      pl0: "飞机",
-                      pl1: "飞机",
-                      pl2: "飞机",
-                      f2: "四带二",
-                      f4: "四带两对",
-                      bomb: "炸弹",
-                      rocket: "王炸",
-                    }[t.t] || ""
-                  );
-                })(o),
+                ...__playv(
+                  l,
+                  o,
+                  ((t) => {
+                    const s = Cs[t.r];
+                    return (
+                      {
+                        single: s,
+                        pair: "对" + s,
+                        triple: "三个" + s,
+                        t1: "三带一",
+                        t2: "三带一对",
+                        st: "顺子",
+                        ps: "连对",
+                        pl0: "飞机",
+                        pl1: "飞机",
+                        pl2: "飞机",
+                        f2: "四带二",
+                        f4: "四带两对",
+                        bomb: "炸弹",
+                        rocket: "王炸",
+                      }[t.t] || ""
+                    );
+                  })(o),
+                ),
               ),
               (2 !== n && 1 !== n) ||
                 Ws(e, 2 === n ? "我就剩两张牌了" : "我就剩一张牌了", !0),
@@ -5133,10 +5406,7 @@
                     : "ps" === o.t
                       ? Vs.chain("连对")
                       : "p" === o.t[0] && "l" === o.t[1] && Vs.plane());
-          } else
-            (jt("p" + e),
-              Bs.pass(),
-              Ws(e, Math.random() < 0.5 ? "不要" : "要不起"));
+          } else (jt("p" + e), Bs.pass(), Ws(e, ...__passv()));
       }
       return t(s, e, a, n);
     }),
@@ -5164,8 +5434,23 @@
         ys() &&
           (Object.keys(Bt).forEach((t) => delete Bt[t]),
           jt("deal"),
+          __pre("dle"),
           Bs.deal(13)),
         t(s)
+      );
+    }),
+    Fs(x.dle, "step", function (t, s) {
+      const r = t(s),
+        g = s.g;
+      return (
+        ys() &&
+          g &&
+          "play" === g.ph &&
+          s.seats[g.turn] &&
+          s.seats[g.turn].me &&
+          !s.auto &&
+          __sx(g.first ? "dle_first" : g.last ? "dle_turn" : "dle_lead"),
+        r
       );
     }),
     Fs(x.dle, "play", function (t, s, e, a) {
@@ -5175,6 +5460,7 @@
           if (!this.legal(s, e, a)) {
             const t = U(a, s.rules.flush),
               l = t && t.cat >= 4;
+            __pl = { n: a.length, cat: (t && t.cat) || 0 };
             ($s(s, e, 0, n.hands[e].length - a.length, l),
               t && t.cat && Vs.chain(H[t.cat], 0 === e ? 400 : 330));
           }
@@ -5274,12 +5560,23 @@
         l = t(s, e, a);
       if (ys() && "swapped" === n.ph) {
         jt("deal");
-        for (let t = 0; t < 3; t++) Bs.tile(0.12 * t);
+        if (!__sx("mj/desk/exchange"))
+          for (let t = 0; t < 3; t++) Bs.tile(0.12 * t);
       }
       return l;
     }),
+    Fs(x.mj, "toVoid", function (t, s) {
+      const r = t(s);
+      return (
+        ys() && s.g && "void" === s.g.ph && __sx("mj/desk/choose_missing"),
+        r
+      );
+    }),
     Fs(x.mj, "finish", function (t, s, e) {
-      return (ys() && "流局" === e && jt("flow"), t(s, e));
+      return (
+        ys() && "流局" === e && (jt("flow"), __sx("mj/desk/draw")),
+        t(s, e)
+      );
     }),
     Fs(x.mj, "hu", function (t, s, a, n, l, o) {
       const a_sd = null === n || n < 0;
@@ -5303,7 +5600,8 @@
           "horse" === r.ph)
         )
           (jt("horse", 450),
-            r.horses.forEach((t, s) => Bs.flip(0.45 + 0.2 * s)),
+            __sx("mj/desk/horses", 0.45) ||
+              r.horses.forEach((t, s) => Bs.flip(0.45 + 0.2 * s)),
             r.hit && r.hit.hit && Bs.coin(0.45 + 0.2 * r.horses.length + 0.2));
         else {
           const t = Ls(s, a[0]);
@@ -5316,6 +5614,7 @@
         ys() &&
           (Object.keys(Bt).forEach((t) => delete Bt[t]),
           jt("deal"),
+          __pre("sss"),
           Bs.deal(13, 0.04)),
         t(s)
       );
@@ -5327,13 +5626,16 @@
       if (ys() && o)
         if ("show" === n.ph && "show" !== l) {
           (jt("show", 250),
-            [0, 1, 2].forEach((t) => {
-              for (let s = 0; s < 4; s++) Bs.flip(0.25 + t + 0.05 * s);
-            }));
+            __sshow(n, e) ||
+              [0, 1, 2].forEach((t) => {
+                for (let s = 0; s < 4; s++) Bs.flip(0.25 + t + 0.05 * s);
+              }));
           const t = n.score.shots.reduce((t, s) => t + s.length, 0);
-          for (let s = 0; s < Math.min(9, 3 * t); s++) Bs.gun(3.25 + 0.14 * s);
+          if (!__sgun(n, t))
+            for (let s = 0; s < Math.min(9, 3 * t); s++)
+              Bs.gun(3.25 + 0.14 * s);
           t && setTimeout(() => js([40, 100, 40, 100, 40]), 3250);
-        } else Bs.ready();
+        } else (0 === e && __sx("sss_confirm")) || Bs.ready();
       return o;
     }));
   const _s = B;
@@ -5396,7 +5698,7 @@
         n = () => {
           (_s(t),
             t.win
-              ? (Bs.win(),
+              ? (__rs(s, s.spec ? "end" : "win") || Bs.win(),
                 (function () {
                   const t = [
                     "#FFD25E",
@@ -5412,7 +5714,9 @@
                   );
                 })(),
                 js([30, 60, 30]))
-              : t.delta[0] < 0 && Bs.lose(),
+              : t.delta[0] < 0
+                ? __rs(s, s.spec ? "end" : "lose") || Bs.lose()
+                : __rs(s, "end"),
             (function () {
               const t = Date.now() + 380,
                 s = () => {
@@ -5823,7 +6127,8 @@
           s = t.g;
         if (s.arr.head.length + s.arr.mid.length + s.arr.tail.length < 13)
           return Ut("三道摆满后方可确认");
-        x.sss.submit(t, 0, s.arr) || Ut("牌型倒水，请调整后提交");
+        x.sss.submit(t, 0, s.arr) ||
+          (__sx("invalid"), Ut("牌型倒水，请调整后提交"));
       },
       sssDone: () => x.sss.finish(f.room),
       void: (t) => {
@@ -5949,7 +6254,7 @@
           (t) => {
             const s = t.target.closest && t.target.closest("[data-a]");
             if (!s) return;
-            const e = s.dataset.a;
+            const e = (__act = s.dataset.a);
             ["sel", "pick", "mjSel", "lane", "unplace"].includes(e)
               ? Bs.sel()
               : "play" !== e && "pass" !== e && "bid" !== e && Bs.tap();
