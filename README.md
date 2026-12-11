@@ -11,7 +11,6 @@
 | 仓库 | https://github.com/Luka-dm2/QIPAI |
 | 打包下载（zip） | https://github.com/Luka-dm2/QIPAI/archive/refs/heads/main.zip |
 
-仓库原名 Demo，旧地址 `luka-dm2.github.io/Demo/…` 已失效，请改用上面的地址。
 
 ## 演示说明
 - 对手由电脑扮演，没有真人联机；充值为模拟入账。
