@@ -5,3 +5,20 @@
 - 钻石、战绩、资料保存在浏览器本地，进行中的牌局刷新后不保留。
 - 屏幕右侧的「演示」标签里有特殊房号和各个异常状态的触发入口，只为演示服务。
 动效试播：https://luka-dm2.github.io/Demo/motion/
+
+## 资源与代码
+演示页是单文件：图片、字体、样式和脚本都内嵌在 `index.html` 里。下面这些目录把内嵌的内容拆出来单独存放，内容和演示页一致。
+
+| 路径 | 内容 |
+| --- | --- |
+| `index.html`、`motion/index.html` | 线上演示和动效试播（单文件，内嵌全部资源） |
+| `assets/images/` | 25 张图片：扑克 `pk`、`pks`，麻将 `mjh`、`mjr`，头像 `ava`，牌桌背景 `bg`，图标 `icons`，首页插画 `home_*`、`hm_*`，特效 `fx_*` 等（多数是雪碧图） |
+| `assets/fonts/` | Inter 字体子集，400、500、600、700 四个字重 |
+| `audio/male/`、`audio/female/` | 报牌语音：斗地主男女各 56 句，麻将女声 37 句 |
+| `src/` | 演示页拆分后的代码：`index.html`、`app.css`、`app.js`，引用 `assets/` 和 `audio/`，可直接打开运行 |
+| `src/motion/` | 动效试播页拆分后的代码 |
+| `tools/unbundle.py` | 拆分脚本：`python3 tools/unbundle.py .`，再用 prettier 格式化 `src/` 下的 css 和 js |
+
+拆分版在线打开：https://luka-dm2.github.io/Demo/src/ ，动效试播：https://luka-dm2.github.io/Demo/src/motion/
+
+说明：`src/` 里的代码由构建产物拆分并格式化得到，变量名是压缩后的短名，没有注释；它只用来对照交互和动效，是 H5 写法，不能直接搬进小程序。
