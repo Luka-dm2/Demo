@@ -11,6 +11,7 @@
 | 仓库 | https://github.com/Luka-dm2/QIPAI |
 | 打包下载（zip） | https://github.com/Luka-dm2/QIPAI/archive/refs/heads/main.zip |
 
+
 ## 演示说明
 - 对手由电脑扮演，没有真人联机；充值为模拟入账。
 - 钻石、战绩、资料保存在浏览器本地，进行中的牌局刷新后不保留。
