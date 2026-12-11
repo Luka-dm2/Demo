@@ -26,7 +26,7 @@
 | `index.html`、`motion/index.html` | 线上演示和动效试播（单文件，内嵌全部资源） |
 | `assets/images/` | 25 张图片：扑克 `pk`、`pks`，麻将 `mjh`、`mjr`，头像 `ava`，牌桌背景 `bg`，图标 `icons`，首页插画 `home_*`、`hm_*`，特效 `fx_*` 等（多数是雪碧图） |
 | `assets/fonts/` | Inter 字体子集，400、500、600、700 四个字重 |
-| `audio/male/`、`audio/female/` | 报牌语音：斗地主男女各 56 句，麻将女声 37 句 |
+| `audio/male/`、`audio/female/` | 报牌语音：斗地主男女各 56 句；麻将女声普通话 37 句，男声四川话 4 句（碰、杠、走了、自摸） |
 | `src/` | 演示页拆分后的代码：`index.html`、`app.css`、`app.js`，引用 `assets/` 和 `audio/`，可直接打开运行 |
 | `src/motion/` | 动效试播页拆分后的代码 |
 | `tools/unbundle.py` | 拆分脚本：`python3 tools/unbundle.py .`，再用 prettier 格式化 `src/` 下的 css 和 js |
