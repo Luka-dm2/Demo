@@ -4918,6 +4918,12 @@
                 qs[e];
         })(s);
     if (
+      0 === (l || "").indexOf("vo_mj_") &&
+      "f" !== a &&
+      !/^vo_mj_(pung|kong|hu|selfdraw)$/.test(l)
+    )
+      return;
+    if (
       Ws.ok &&
       l &&
       ((t, s) =>
@@ -4926,11 +4932,7 @@
           : 0 === s.indexOf("vo_mj_"))(a, l)
     )
       return (function (t, s, e) {
-        const n =
-          Ws.base +
-          ("f" === t || 0 === s.indexOf("vo_mj_") ? "female/" : "male/") +
-          s +
-          ".mp3";
+        const n = Ws.base + ("f" === t ? "female/" : "male/") + s + ".mp3";
         if (!e) {
           Ws.gen++;
           try {
@@ -5278,6 +5280,7 @@
       return (zs() && "流局" === e && Dt("flow"), t(s, e));
     }),
     te(k.mj, "hu", function (t, s, n, a, l, o) {
+      const a_sd = null === a || a < 0;
       const r = s.g,
         i = r.delta.slice(),
         d = t(s, n, a, l, o);
@@ -5286,7 +5289,14 @@
           (Dt("fx"),
           Xs.hu(),
           Ds(200),
-          (n || []).forEach((t, s) => _s(t, "胡", s > 0, "vo_mj_hu")),
+          (n || []).forEach((t, s) =>
+            _s(
+              t,
+              a_sd ? "自摸" : "胡",
+              s > 0,
+              a_sd ? "vo_mj_selfdraw" : "vo_mj_hu",
+            ),
+          ),
           r.delta.forEach((t, s) => Js(s, t - i[s])),
           "horse" === r.ph)
         )
